@@ -1,0 +1,9 @@
+{
+  "name": "3d-manual-design",
+  "description": "제품 3D 인터랙티브 웹 매뉴얼(three.js)의 UI/UX를 설계·제작할 때 쓰는 사내 매뉴얼 디자인 시스템 스킬",
+  "version": "1.0.0",
+  "author": {
+    "name": "Interual"
+  },
+  "keywords": ["3d", "manual", "three.js", "design-system"]
+}

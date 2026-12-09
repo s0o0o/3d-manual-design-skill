@@ -1,0 +1,20 @@
+{
+  "name": "interual-design-skills",
+  "owner": {
+    "name": "Interual"
+  },
+  "metadata": {
+    "description": "Interual 사내 디자인 스킬 마켓플레이스",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "3d-manual-design",
+      "source": "./plugins/3d-manual-design",
+      "description": "제품 3D 인터랙티브 웹 매뉴얼(three.js) UI/UX 디자인 시스템 스킬",
+      "version": "1.0.0",
+      "category": "design",
+      "keywords": ["3d", "manual", "three.js", "design-system", "ux"]
+    }
+  ]
+}
