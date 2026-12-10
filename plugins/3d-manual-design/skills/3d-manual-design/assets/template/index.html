@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <meta name="theme-color" content="#0c1520" />
-  <meta name="description" content="SLUSHY MAKER (N2J1-91) interactive 3D manual" />
-  <title>Slushy Maker · 3D Manual</title>
-  <meta name="claude:search" content="슬러시메이커(N2J1-91) 인터랙티브 3D 사용 설명서입니다. 조립, 슬러시 만들기, 세척, 에러 코드 등 기능별 단계를 3D 모델로 자동 재생하거나 직접 클릭·드래그하며 따라 해볼 수 있습니다. 어두운 배경에 흰 제품 모델과 하단 단계 내비게이션이 있는 제품 매뉴얼 뷰어입니다.">
+  <meta name="theme-color" content="{{BG0}}" />
+  <meta name="description" content="{{BRAND}} {{NAME}} ({{MODEL}}) interactive 3D manual" />
+  <title>{{NAME}} · 3D Manual</title>
+  <meta name="claude:search" content="{{SEARCH_DESC — 제품명·모델명과 이 매뉴얼에서 3D로 따라 해볼 수 있는 기능을 2~4문장으로}}">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="./css/style.css" />
@@ -30,7 +30,7 @@
   <!-- 로딩 -->
   <section id="loading" class="screen show">
     <div class="loading-inner">
-      <div class="brand-mark"><span>SLUSHY</span> Lab</div>
+      <div class="brand-mark">{{BRAND_MARK}}</div>
       <div class="loading-bar"><i id="loadBar"></i></div>
       <p id="loadText">3D 매뉴얼을 준비하고 있어요</p>
     </div>
@@ -57,17 +57,18 @@
     <aside class="home-panel">
       <header class="topbar">
         <button class="icon-btn ghost" data-action="home" aria-label="홈"><i data-icon="home"></i></button>
-        <span class="crumb"><b>SLUSHY Lab</b><em>N2J1-91</em></span>
+        <span class="crumb"><b>{{BRAND}}</b><em>{{MODEL}}</em></span>
         <span class="spacer"></span>
         <button class="icon-btn ghost" data-action="settings" aria-label="설정"><i data-icon="settings"></i></button>
       </header>
       <div class="hero">
-        <p class="hero-sub">집에서 즐기는 카페 슬러시,</p>
-        <p class="hero-brand">SLUSHY Lab</p>
-        <h1 class="hero-title">SLUSHY MAKER <small>N2J1-91</small></h1>
+        <p class="hero-sub">{{TAGLINE}}</p>
+        <p class="hero-brand">{{BRAND}}</p>
+        <h1 class="hero-title">{{NAME}} <small>{{MODEL}}</small></h1>
       </div>
       <nav class="tabs" id="tabs"></nav>
       <div class="list-wrap"><ul class="fn-list" id="fnList"></ul></div>
+      <div class="docs" id="docs"></div>
     </aside>
   </section>
 
@@ -76,7 +77,7 @@
     <header class="fn-top">
       <div class="fn-top-row">
         <button class="icon-btn ghost" data-action="home" aria-label="홈"><i data-icon="home"></i></button>
-        <span class="crumb"><b>SLUSHY Lab</b><em>N2J1-91</em></span>
+        <span class="crumb"><b>{{BRAND}}</b><em>{{MODEL}}</em></span>
         <span class="spacer"></span>
         <div class="fab" id="fab">
           <button class="icon-btn ring" id="fabToggle" aria-label="메뉴"><i data-icon="menu"></i></button>
@@ -122,6 +123,7 @@
         <div class="done-actions">
           <button class="btn-ghost" id="doneReplay">다시 보기</button>
           <button class="btn-ghost" id="doneSwitch"></button>
+          <button class="btn-ghost" id="doneHome"><i data-icon="all"></i>목록으로</button>
           <button class="btn-primary" id="doneNext"></button>
         </div>
       </div>

@@ -11,7 +11,7 @@ export const ICONS = {
   pause: s('<path d="M9 6v12M15 6v12"/>'),
   play: s('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'),
   replay: s('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>'),
-  check: s('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 'stroke-width="2.4"'),
+  check: s('<path d="M6 12.2l3.9 3.9L18 8"/>', 'stroke-width="3.1"'),
   touch: s('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a5 5 0 0 1-4-2l-2.6-3.6a1.4 1.4 0 0 1 2.2-1.7L9 15.5"/><path d="M6 6.5a5 5 0 0 1 9 0"/>'),
   // 카테고리
   all: s('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'),
@@ -21,7 +21,6 @@ export const ICONS = {
   // 기능
   assembly: s('<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>'),
   power: s('<path d="M12 3v8"/><path d="M6.6 6.6a7.5 7.5 0 1 0 10.8 0"/>'),
-  slush: s('<path d="M6.5 9h11l-1.4 11.5H7.9z"/><path d="M5.5 9c.3-3 3-5 6.5-5s6.2 2 6.5 5"/><path d="M13.5 4 15.5 1.5"/><path d="M9 13.5h6"/>'),
   lock: s('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.5" r="1.3"/>'),
   rinse: s('<path d="M12 3s5 5.4 5 9.3a5 5 0 0 1-10 0C7 8.4 12 3 12 3z"/><path d="M3.5 19c2 1.4 3.5 1.4 5.5 0s3.5-1.4 5.5 0 3.5 1.4 5.5 0"/>'),
   clean: s('<path d="M14 4.5 19.5 10"/><path d="m12.5 6 5.5 5.5-7.5 7.5H5v-5.5z"/><path d="M8.5 13.5 11 16"/>'),

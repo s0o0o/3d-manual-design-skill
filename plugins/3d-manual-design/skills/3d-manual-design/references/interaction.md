@@ -36,7 +36,7 @@ intro(팝업 + 소개 음성) → lead 1.15s(카메라 이동 + 손 가이드) �
 tap 880Hz 70ms · beep(패널 버튼) 1560Hz square · move(부품 이동) 320→512Hz 슬라이드 ·
 success 784→1175Hz · wrong 196/160Hz sawtooth · complete 도-미-솔-도 아르페지오 · 모터 험(52/104Hz, lowpass 260Hz, spin 중에만)
 
-## 음성 안내 (TTS)
+## 음성 안내 (TTS) — 녹음 mp3 기본, 브라우저 음성은 확인될 때만 (design-rules U13, assets/tts/)
 - Web Speech API, 한국어 음성 자동 선택 순서: Edge 온라인(SunHi/InJoon) → Natural → Google → macOS(Yuna) → 기타 ko
 - 속도 1.04. 읽기 전에 표기를 바꾼다: MIN/MAX → 최소/최대, E1 → 이 원, Rinse → 린스, `·` → 쉼표, 80℃ → 80도
 - 설명 듣기: 기능 소개 + 주의 사항 → 단계마다 instruction

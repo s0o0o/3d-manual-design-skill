@@ -126,7 +126,7 @@ export const FUNCTIONS = [
         camera: 'dispense', dur: 2.6, set: { cup: 1, cupFill: 0 }, to: { handle: 1, liquid: 0, cupFill: 0.7 }, after: { handle: 0, cup: 0, cupFill: 0 } },
       { id: 'n2', title: '따뜻한 물 채우기', instruction: '컨테이너 최대 수위선(MAX)까지 따뜻한 물을 채웁니다.',
         hint: '음료 투입구를 선택해 물을 부어 주세요.', target: ['lid'], action: 'click',
-        camera: 'top', dur: 3.0, set: { liquidKind: 'water', frost: 0 }, to: { lid: 1, pour: 1, liquid: 0.95, temp: 24 }, after: { lid: 0, pour: 0 } },
+        camera: 'top', dur: 3.0, set: { liquidKind: 'water', frost: 0 }, to: { lid: 1, pour: 1, liquid: 0.8, temp: 24 }, after: { lid: 0, pour: 0 } },
       { id: 'n3', title: '세척 시작', instruction: '대기 모드에서 Rinse(청소) 버튼을 누르면 교반기가 회전하며 내부를 세척합니다. 20분 후 자동으로 멈춥니다.',
         hint: '조작 패널의 Rinse 버튼을 눌러 주세요.', target: 'btn:rinse', action: 'click',
         camera: 'run', dur: 3.0, set: { power: 'run', mode: 'rinse', spin: 1 }, after: { spin: 0, power: 'standby', mode: null } },
