@@ -20,5 +20,6 @@ curl -L -o asr.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/a
 4. 문구를 고치면 1~2를 다시 돌린다 (해시가 바뀌므로 옛 파일은 지운다)
 
 ## 재생 규칙 (`assets/template/tts.js`)
-- 녹음 파일이 있으면 그것을 재생. 브라우저에 고품질 한국어 음성(온라인 · Natural · Google · Yuna)이 있으면 먼저 시도하되 **1.2초 안에 말하기가 시작되지 않으면** 그 환경에서는 브라우저 음성을 끄고 녹음 파일로 전환.
+- 녹음 파일이 있으면 그것을 재생 (Blob으로 받아서: 재생 바를 눌러 중간으로 옮길 수 있게). 브라우저에 고품질 한국어 음성(온라인 · Natural · Google · Yuna)이 있으면 먼저 시도하되 **1.2초 안에 말하기가 시작되지 않으면** 그 환경에서는 브라우저 음성을 끄고 녹음 파일로 전환.
 - 첫 재생은 사용자 클릭에서 시작되므로 자동 재생 제한에 걸리지 않는다.
+- 재생 바 연동(design-rules U19): `TTS.length(text)`=녹음 길이(index.json), `TTS.clipTime(text)`=지금 읽는 위치, `TTS.seekTo(text, 초, 재생여부)`=그 위치부터 다시. `index.json`의 길이가 실제 mp3와 같아야 한다.

@@ -17,6 +17,8 @@ TTS.enabled = settings.voice;
 
 const LEAD = 1.15;          // 설명 듣기: 손 가이드 → 동작까지 대기
 const AUTO_NEXT = 2.6;      // 설명 듣기: 단계 완료 후 자동 진행
+// 설명 듣기 한 단계의 길이 = 동작 애니메이션과 음성 안내 중 긴 쪽 (재생 바가 음성과 같이 끝나도록)
+const stepTotal = step => Math.max(LEAD + step.dur, TTS.length(step.instruction) + 0.35);
 const HOLD_TIME = 1.5;
 const MODE_IDS = ['slush', 'spiked', 'milkshake', 'soda', 'frozen', 'frappe', 'cold'];
 const HOME_STATE = { ...BASE_STATE, power: 'standby', liquid: 0.64, frost: 0.85, temp: -2 };
@@ -132,9 +134,12 @@ function openFunction(id, mode = 'watch', startIdx = 0) {
   $('#done').classList.remove('show');
   enterStep(startIdx, true);
   // 시작 팝업
-  if (mode === 'watch') { showPopup(adviceHTML(fn), 0); TTS.say(`${fn.title}. ${fn.summary} 주의 사항. ${fn.advice}`); }
+  const introText = `${fn.title}. ${fn.summary} 주의 사항. ${fn.advice}`;
+  if (mode === 'watch') { showPopup(adviceHTML(fn), 0); TTS.say(introText); }
   else { showPopup(`<div class="center"><div class="bang">!</div><p>화면 속 제품을 직접 조작하며<br>사용 방법을 익혀보세요.</p></div>`, 0, 'center'); TTS.say('화면 속 제품을 직접 조작하며 사용 방법을 익혀보세요.'); }
   run.phase = 'intro'; run.introLeft = mode === 'watch' ? 3.4 : 2.4;
+  // 설명 듣기: 시작 안내(주의 사항)를 읽는 동안에도 재생 바가 음성과 같이 차오른다
+  run.introText = introText; run.introEl = 0; run.introTotal = Math.max(run.introLeft, TTS.length(introText) + 0.35);
 }
 
 function adviceHTML(fn) {
@@ -227,14 +232,20 @@ function tick(dt) {
   if (run.phase === 'intro') {
     run.introLeft -= dt;
     if (run.introLeft <= 0 && TTS.idleFor() > 0.35) { hidePopup(); run.phase = run.mode === 'watch' ? 'lead' : 'await'; run.el = 0; narrate(step); }
-    setTrack(0);
+    if (run.phase === 'intro' && run.mode === 'watch') {
+      const ct = TTS.clipTime(run.introText);
+      run.introEl = ct != null ? ct : run.introEl + dt;
+      setTrack(Math.min(1, run.introEl / run.introTotal));
+    } else setTrack(0);
     return;
   }
   if (run.mode === 'watch') {
     if (!run.playing) return;
-    const total = LEAD + step.dur;
+    const total = stepTotal(step);
     if (run.phase === 'lead' || run.phase === 'anim') {
-      run.el += dt;
+      // 녹음 음성을 읽는 중이면 그 재생 위치를 시계로 쓴다 (불러오는 동안 바도 기다린다)
+      const ct = TTS.clipTime(step.instruction);
+      run.el = ct != null ? ct : run.el + dt;
       if (run.el >= LEAD && !run.pressed) { run.pressed = true; actionFx(step); run.phase = 'anim'; }
       const t = Math.max(0, Math.min(1, (run.el - LEAD) / step.dur));
       viewer.apply(stateAt(run.idx, t));
@@ -427,7 +438,7 @@ function renderSteps() {
   }
   $('#steps').innerHTML = run.fn.steps.map((s, i) =>
     `<button class="step-dot ${i === run.idx ? 'on' : ''} ${run.done.has(i) ? 'passed' : ''}" data-i="${i}">${i + 1}<span class="tip">${s.title}</span></button>`).join('');
-  $$('#steps .step-dot').forEach(b => b.onclick = () => { Sound.tap(); hidePopup(); $('#done').classList.remove('show'); enterStep(+b.dataset.i); });
+  $$('#steps .step-dot').forEach(b => b.onclick = () => { Sound.tap(); hidePopup(); $('#done').classList.remove('show'); run.playing = true; enterStep(+b.dataset.i); });
 }
 function setTrack(f) {
   $('#trackFill').style.width = (f * 100) + '%';
@@ -453,11 +464,12 @@ function scrubTo(e) {
   const r = $('#track').getBoundingClientRect();
   const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
   const step = run.fn.steps[run.idx];
-  const total = LEAD + step.dur;
+  const total = stepTotal(step);
   if (run.phase === 'intro') hidePopup();
   run.el = f * total; run.phase = 'anim'; run.pressed = run.el >= LEAD;
   if (run.el < LEAD) run.phase = 'lead';
   $('#nextBtn').classList.remove('show');
+  TTS.seekTo(step.instruction, run.el, run.playing);   // 음성도 누른 위치부터
   if (f >= 1) { finishStep(); return; }
   viewer.apply(stateAt(run.idx, Math.max(0, (run.el - LEAD) / step.dur)));
   setTrack(f);

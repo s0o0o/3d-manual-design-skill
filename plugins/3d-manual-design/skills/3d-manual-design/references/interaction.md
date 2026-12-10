@@ -17,6 +17,7 @@ intro(팝업 + 소개 음성) → lead 1.15s(카메라 이동 + 손 가이드) �
 ```
 - wait: 음성이 끝나고 0.6s 뒤 자동으로 다음 단계 (음성 꺼짐이면 2.6s)
 - 일시정지/재생, 진행 바 스크럽, 단계 점 클릭, ←/→/스페이스 키
+- 진행 바 = 음성 (design-rules U19): 단계 길이 `stepTotal(step) = max(LEAD + dur, TTS.length(instruction) + 0.35)`, 녹음 재생 중엔 `TTS.clipTime()`이 시계, 스크럽은 `TTS.seekTo()`로 음성도 같은 위치로. intro도 `TTS.length(소개문)` 기준으로 바를 채운다
 
 ## 직접 해보기
 | action | 입력 | 성공 조건 | 손 가이드 |
