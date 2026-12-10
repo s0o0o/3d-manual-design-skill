@@ -43,9 +43,11 @@ export class Viewer {
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 8, 6); this.scene.add(key);
-    const rim = new THREE.DirectionalLight(0x9fdcff, 1.2); rim.position.set(-6, 3, -5); this.scene.add(rim);
-    this.scene.add(new THREE.HemisphereLight(0xdfefff, 0x1a2230, 0.5));
+    // (이전 방식 조명) 새 제품은 ../render-setup.js의 setupStudioLights(scene, 제품 Box3, { tone, finish }) +
+    // makeStudioStage로 바꾼다 — 스포트 키 + 차가운 흰 림 + 낮은 반사광 (rendering.md L3, L7). 색 있는 림·반구광 금지
+    const key = new THREE.DirectionalLight(0xfff4e6, 1.6); key.position.set(-4, 8, 6); this.scene.add(key);
+    const rim = new THREE.DirectionalLight(0xcfdcff, 1.0); rim.position.set(6, 3, -5); this.scene.add(rim);
+    const fill = new THREE.DirectionalLight(0xdfe7ff, 0.3); fill.position.set(6, 1, 3); this.scene.add(fill);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true; this.controls.dampingFactor = 0.08;

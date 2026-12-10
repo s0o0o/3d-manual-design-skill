@@ -21,10 +21,10 @@
 - `qa_try_all.py` — 모든 기능을 직접 해보기로 끝까지 자동 진행 (Playwright)
 
 ## 렌더링
-`base-engine/js/viewer.js`의 조명·강조는 이전 방식(ACES + RoomEnvironment + 프레넬 글로우)이다. 새 제품은 `references/rendering.md`(L1~L5)대로 바꿔 쓴다: Neutral 톤매핑, 스튜디오 HDRI, 그림자 키 라이트, ShadowMaterial, OutlinePass.
+`base-engine/js/viewer.js`의 조명·강조는 이전 방식(ACES + RoomEnvironment + 프레넬 글로우)이다. 새 제품은 `references/rendering.md`(L1~L7)대로 바꿔 쓴다: Neutral 톤매핑, 스튜디오 HDRI, 그림자 키 라이트, ShadowMaterial, OutlinePass.
 
 ## 렌더링 · 최적화 공용 코드
-- `render-setup.js` — Neutral 톤매핑, 스튜디오 HDRI 반사, 그림자 키 라이트, 바닥 그림자 받이, `fixWinding`, 필요할 때만 그리는 렌더 루프 (rendering.md L1~L6)
+- `render-setup.js` — Neutral 톤매핑, 스튜디오 HDRI 반사, **제품 크기·밝기에 맞춰 자동 계산하는 스튜디오 조명**(`setupStudioLights`, `toneOf`, `makeStudioStage` 받침대), 유광·홈 재질(`glossPlastic`, `recess`), `fixWinding`, 필요할 때만 그리는 렌더 루프 (rendering.md L1~L6)
 - `simplify-by-part.mjs` — 부품별 단순화 강도 (3d-staging M3)
 - `stp2glb.py` 인자: `in.stp out.glb [선형편차mm=0.4] [각도rad=0.35]` → 권장 `0.25 0.2`, CAD 곡면 법선 포함
 - HDRI: `../env/studio.exr`, `../env/studio_small_03_1k.hdr.json`

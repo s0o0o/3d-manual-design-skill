@@ -1,4 +1,4 @@
-// 제품 렌더링 · 최적화 공용 코드 (rendering.md L1~L6)
+// 제품 렌더링 · 최적화 공용 코드 (rendering.md L1~L7)
 // viewer.js에 그대로 옮겨 쓰거나 import해서 쓴다. 필요한 three 애드온: RoomEnvironment, EXRLoader(+libs/fflate)
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -10,16 +10,16 @@ export function setupRenderer(renderer) {
   renderer.toneMappingExposure = 0.95;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;          // radius·blurSamples로 부드럽게 (L3)
   renderer.shadowMap.autoUpdate = false;          // 상태가 바뀔 때만 needsUpdate = true
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
 }
 
-// 2) 반사 환경: 스튜디오 HDRI (로딩 전 RoomEnvironment 임시), 세기 0.4~0.7
-export function setupEnvironment(renderer, scene, url, onReady) {
+// 2) 반사 환경: 스튜디오 HDRI (로딩 전 RoomEnvironment 임시). 세기는 studioPreset().env (밝은 제품 0.3~0.35, 어두운 제품 0.45)
+export function setupEnvironment(renderer, scene, url, onReady, intensity = 0.34) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.42;
+  scene.environmentIntensity = intensity;
   scene.environmentRotation.set(0, -0.6, 0);
   loadHDR(url).then(tex => {
     tex.mapping = THREE.EquirectangularReflectionMapping;
@@ -39,7 +39,61 @@ export async function loadHDR(url) {
   t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 
-// 3) 조명: 옆·위에서 비스듬한 키 라이트 1개(그림자) + 약한 보조광. size = 제품 반경(월드 단위)
+// 3) 스튜디오 조명 (L3, L7): 스포트 키 1 + 차가운 림 1 + 낮은 반사광 1. 모두 제품 경계 상자에서 계산한다.
+//    bbox: 제품 전체 THREE.Box3 (받침대 위에 놓인 상태). 제품마다 숫자를 고치지 말고 opts만 고른다.
+//    opts.tone: 'light' | 'mid' | 'dark' — 외장 주색 명도. 모르면 toneOf(외장 색)으로.
+//    opts.finish: 'satin'(보통 사출 플라스틱, 기본) | 'gloss'(피아노 유광) | 'matte'(무광·실리콘·패브릭) | 'metal'
+export function toneOf(color) {
+  const hsl = {}; new THREE.Color(color).getHSL(hsl, THREE.SRGBColorSpace);   // 화면에 보이는 명도 기준
+  return hsl.l > 0.6 ? 'light' : hsl.l < 0.3 ? 'dark' : 'mid';
+}
+export function studioPreset({ tone = 'light', finish = 'satin' } = {}) {
+  const p = { key: 1, rim: 1.05, env: 0.34, pedestal: 0x151827};   // 밝은 외장 기준
+  if (tone === 'mid') Object.assign(p, { rim: 1.3, env: 0.4 });
+  if (tone === 'dark') Object.assign(p, { key: 0.9, rim: 1.6, env: 0.45, pedestal: 0x5d6068 });
+  if (finish === 'gloss') p.env = 0.5;
+  if (finish === 'metal') p.env = 0.58;
+  if (finish === 'matte') { p.key *= 1.1; p.env = 0.3; }
+  return p;
+}
+export function setupStudioLights(scene, bbox, opts = {}) {
+  const P = studioPreset(opts);
+  const size = bbox.getSize(new THREE.Vector3()), c = bbox.getCenter(new THREE.Vector3());
+  const diag = size.length();
+  // 키: 정면(+z) 기준 왼쪽 위. 제품까지 거리 ≈ 대각선×2.6 (수평 ≈1.6, 높이 ≈2.0)
+  const pos = new THREE.Vector3(-0.75, 0, 0.66).normalize().multiplyScalar(diag * 1.6);
+  pos.y = diag * 2.0; pos.add(new THREE.Vector3(c.x, bbox.min.y, c.z));
+  const dist = pos.distanceTo(c);
+  const key = new THREE.SpotLight(0xfff4e6, 3.7 * dist * dist * P.key, 0, Math.atan(diag * 0.9 / dist), 1.0, 2);
+  key.position.copy(pos); key.target.position.set(c.x + size.x * 0.05, bbox.min.y + size.y * 0.35, c.z);
+  key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.near = Math.max(0.1, dist - diag); key.shadow.camera.far = dist + diag * 1.5;
+  key.shadow.bias = -0.0002; key.shadow.normalBias = diag * 0.004; key.shadow.radius = 7; key.shadow.blurSamples = 16;
+  scene.add(key, key.target);
+  // 림: 카메라 반대편 위, 연한 차가운 흰색 (채도 높은 색 금지) + 반대쪽 뒤 따뜻한 백라이트 ½
+  const rim = new THREE.DirectionalLight(0xcfdcff, P.rim); rim.position.set(c.x + diag * 1.3, c.y + diag * 1.25, c.z - diag * 1.6);
+  const back = new THREE.DirectionalLight(0xffe9d6, P.rim * 0.5); back.position.set(c.x - diag * 1.25, c.y + diag * 0.9, c.z - diag * 1.3);
+  // 반사광: 키 반대쪽 낮게, 키의 ~15% (그림자 면이 납작하게 죽지 않게)
+  const fill = new THREE.DirectionalLight(0xdfe7ff, 0.35 * P.key); fill.position.set(c.x + diag * 1.45, bbox.min.y + diag * 0.25, c.z + diag * 0.8);
+  scene.add(rim, back, fill);
+  scene.environmentIntensity = P.env;
+  return { key, rim, back, fill, preset: P };
+}
+
+// 받침대 + 그림자 받이 + 접촉 그림자 (L3). radius = 받침대 반지름, accent = 강조색(얇은 테두리에만)
+export function makeStudioStage(scene, radius, { tone = 'light', accent = 0xffffff, shadowOpacity = 0.6 } = {}) {
+  const P = studioPreset({ tone });
+  const desk = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 1.03, radius * 0.05, 128),
+    new THREE.MeshStandardMaterial({ color: P.pedestal, roughness: 0.8, metalness: 0, envMapIntensity: 0.25 }));   // 무광: 반사는 거의 안 받고 키 라이트 웅덩이는 받는다
+  desk.position.y = -radius * 0.025; desk.receiveShadow = true; scene.add(desk);
+  const catcher = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.995, 96), new THREE.ShadowMaterial({ color: 0x03040c, opacity: shadowOpacity, depthWrite: false }));
+  catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.0015; catcher.receiveShadow = true; catcher.renderOrder = 1; scene.add(catcher);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.005, radius * 0.0033, 8, 160), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.14 }));
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.001; scene.add(ring);
+  return { desk, catcher, ring };
+}
+
+// (이전 방식) 방향광 키 + 흰 보조광. 새 제품은 setupStudioLights를 쓴다.
 export function setupLights(scene, size = 6.5) {
   const key = new THREE.DirectionalLight(0xfff6ea, 2.0);
   key.position.set(-9.5, 9, 3.5);
@@ -48,16 +102,19 @@ export function setupLights(scene, size = 6.5) {
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.025; key.shadow.radius = 5;
   scene.add(key, key.target);
   const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(9, 4, 2); scene.add(fill);
-  // 바닥 그림자 받이
-  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.32, depthWrite: false }));
-  catcher.rotation.x = -Math.PI / 2; catcher.position.y = -0.03; catcher.receiveShadow = true; catcher.renderOrder = -1;
-  scene.add(catcher);
   return key;
 }
 
-// 4) 재질: 흰 플라스틱은 오프화이트 + 반무광, 단면(FrontSide). 유리·투명만 Physical
+// 4) 재질 (L4): 흰 플라스틱은 오프화이트. 유광은 Physical(clearcoat·sheen), 무광은 Standard. 구멍·틈 안쪽은 명도 -0.5 이상
 export const whitePlastic = (color = 0xece9e2, o = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.48, metalness: 0, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, ...o });
+export const glossPlastic = (color = 0xe9e4da, o = {}) =>
+  new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, metalness: 0, clearcoat: 0.45, clearcoatRoughness: 0.22, sheen: 0.25, sheenRoughness: 0.6, sheenColor: 0xffffff,
+    ior: 1.46, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, ...o });
+export const recess = (outer, o = {}) => {             // 구멍·틈·홈 안쪽: 바깥 색에서 명도를 0.5 낮춘다
+  const hsl = {}; new THREE.Color(outer).getHSL(hsl, THREE.SRGBColorSpace);
+  return new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(hsl.h, hsl.s * 0.8, Math.max(0.06, hsl.l - 0.55), THREE.SRGBColorSpace), roughness: 0.85, side: THREE.DoubleSide, ...o });
+};
 
 // 5) STEP 법선을 쓰는 메시: 대칭 복사 부품 등에서 뒤집힌 삼각형 방향을 법선에 맞춘다
 export function fixWinding(g) {
