@@ -44,7 +44,7 @@ description: 어떤 제품·설명서든 3D 인터랙티브 웹 매뉴얼(three.
    → `references/3d-staging.md`, `references/rendering.md` (공용 코드 `assets/reference-impl/render-setup.js`, `stp2glb.py`, `simplify-by-part.mjs`)
 6. **화면 조립:** `assets/template/`의 틀(index.html, style.css, icons.js, tts.js, sound.js)을 그대로 쓰고, 제품별 파일만 새로 만든다. 엔진은 `assets/reference-impl/base-engine/`을 출발점으로 쓴다 (`app.js`는 그대로, `data.js`·`viewer.js`는 제품에 맞게 새로).
    → `references/layout.md`, `references/tokens-and-components.md`, `references/interaction.md`
-7. **검수:** 데스크톱·모바일 스크린샷, 모든 기능을 직접 해보기로 끝까지 자동 진행, 엄격한 보안 정책(CSP)에서 로딩 확인.
+7. **검수:** 데스크톱·모바일 스크린샷, 모든 기능을 직접 해보기로 끝까지 자동 진행, 엄격한 보안 정책(CSP)에서 로딩 확인. 가까이 찍어 보기(각인·직접 만든 소품·강조)로 사용자보다 먼저 확인.
    → `references/qa-checklist.md`
 8. **피드백 반영:** 수정 요청 중 다른 제품에도 반복될 것만 규칙으로 남긴다. (아래 "피드백 규칙")
 

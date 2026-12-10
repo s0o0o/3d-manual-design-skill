@@ -18,6 +18,7 @@
   - GTAO 같은 화면 공간 AO는 받침대에 줄무늬·실루엣에 점 노이즈가 생겨 기본으로 끈다. 틈의 어두움은 재질로 낸다(L4).
 - L4. **사출 플라스틱**: 흰색은 순백이 아니라 약간 따뜻한 오프화이트. 광택은 실물에 맞춰 `roughness 0.3~0.5`. 유광 흰 외장은 `MeshPhysical` `clearcoat 0.4~0.45`, `clearcoatRoughness ≈ 0.22`, `sheen ≈ 0.25`(곡면 가장자리가 부드럽게 빛남). 무광은 clearcoat 0~0.2. 클리어코트를 0.6 넘게 주면 장난감처럼 보인다.
   - **구멍·틈·홈 안쪽**(스피커 구멍, 통풍구, 버튼 둘레 틈)은 바깥 면보다 명도를 0.5 이상 낮춘 별도 재질(roughness 0.85)로 깊이를 만든다.
+  - **금속 소품·부품**(크롬 수전, 금속 너트, 스테인리스 판)은 전체 반사 환경(L2)을 낮춘 만큼 재질 `envMapIntensity ≈ 1.8~2.4`로 되돌린다. 안 그러면 금속이 검게 죽는다.
 - L5. **단계 대상 강조는 외곽선(OutlinePass).** 프레넬 가산 글로우는 밝은 제품을 하얗게 날려 버린다. 경고 단계는 외곽선 색만 danger로.
 - L6. **렌더링은 필요할 때만**: 상태 변화, 카메라 이동·자동 회전, 강조 맥동, 소품 애니메이션이 있을 때만 그리고 가만히 있으면 0프레임. 그림자 맵은 `autoUpdate=false`로 두고 바뀔 때만 갱신.
   - 픽셀 비율 상한 1.75, 프레임 간격이 25ms를 넘으면 0.25씩 낮춘다(최소 1).
@@ -66,8 +67,9 @@
 
 ## 강조 (외곽선) 구성
 - EffectComposer(렌더 타깃 samples 4) → RenderPass → OutlinePass → OutputPass, 매 프레임 `composer.render()`
-- OutlinePass: visibleEdgeColor = `--accent`보다 한 단계 진한 색, hiddenEdgeColor = 같은 색 30% 명도, edgeGlow 0.8, edgeThickness 3, edgeStrength 4.2~6.8을 sin(4t)로 맥동
+- OutlinePass: visibleEdgeColor = `--accent`보다 한 단계 **밝은** 색(어두운 무대에서 잘 보이게), hiddenEdgeColor = 같은 색 45% 명도, edgeGlow 1.5, edgeThickness 4, edgeStrength 6~11을 sin(4t)로 맥동
 - `selectedObjects` = 단계 target 메시(그룹이면 그룹 통째로). `body`처럼 묶음 키는 외장 부품 전체
+  - 대상 하나가 여러 메시로 이뤄지면(직접 만든 소품, 밸브 묶음 등) **묶음 전체**를 넣는다. 키 목록을 펼친 뒤 앞에서 몇 개만 자르면(slice) 대상의 일부만 빛난다 → 키마다 메시 묶음을 돌려주는 `groupOf(key)`를 두고 `selectedObjects = groupOf(keys[0])`.
 - 작은 표시(터치 기호 등)는 외곽선 + 맥동 링을 함께
 - resize 때 `composer.setPixelRatio`, `composer.setSize`도 같이
 - 투시(x-ray) 외곽 표현에만 가산 프레넬을 쓴다. 셰이더에서 `pow(clamp(1.0 - abs(dot(n, v)), 0.0, 1.0), k)`처럼 **반드시 clamp** — dot이 1을 아주 살짝 넘으면 pow가 NaN이 되어 검은 점선이 생긴다

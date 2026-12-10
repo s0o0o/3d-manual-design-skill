@@ -18,6 +18,7 @@
 ## 모델 · 검수 스크립트
 - `stp2glb.py` — STEP → 부품별 GLB (OCP + trimesh). 이후 부품 그룹 이름 붙이기 → gltf-transform `weld/simplify/quantize`
 - `find_marks.py`, `extract_marks.py` — CAD 각인 글자 찾기·추출 (3d-staging M1)
+- `mark_counters.py` — 각인 글자 속 섬(B·O 안쪽)을 바탕으로 돌리는 판정 (3d-staging M10)
 - `qa_try_all.py` — 모든 기능을 직접 해보기로 끝까지 자동 진행 (Playwright)
 
 ## 렌더링
