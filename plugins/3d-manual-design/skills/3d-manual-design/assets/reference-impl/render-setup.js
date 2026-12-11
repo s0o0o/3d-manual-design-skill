@@ -175,7 +175,8 @@ export function makeOnDemandLoop(viewer, { maxDpr = 1.75 } = {}) {
     viewer.renderer.render(viewer.scene, viewer.camera);
     n++; sum += dt;
     if (n >= 45) { const avg = sum / n; n = 0; sum = 0; let d = dpr;
-      if (avg > 1 / 40 && d > 1) d = Math.max(1, d - 0.25); else if (avg < 1 / 58 && d < maxDpr) d = Math.min(maxDpr, d + 0.25);
-      if (d !== dpr) { dpr = d; viewer.renderer.setPixelRatio(d); viewer.resize(); } }
+      // 내리기만 한다 (L9): 올렸다 내렸다 하면 캔버스가 계속 다시 만들어져 화면이 깜빡인다
+      if (avg > 1 / 40 && d > 1) d = Math.max(1, d - 0.25);
+      if (d !== dpr) { dpr = d; viewer.renderer.setPixelRatio(d); viewer.resize(); viewer.renderer.render(viewer.scene, viewer.camera); } }
   };
 }

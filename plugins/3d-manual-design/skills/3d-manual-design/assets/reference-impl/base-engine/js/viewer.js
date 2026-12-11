@@ -423,9 +423,13 @@ export class Viewer {
 
   resize() {
     const w = this.el.clientWidth, h = this.el.clientHeight;
+    const sz = w + 'x' + h + '@' + this.renderer.getPixelRatio();
+    if (sz === this._lastSize) return;   // 같은 크기면 캔버스를 다시 만들지 않는다 (L9: 만들 때마다 화면이 비워져 깜빡임)
+    this._lastSize = sz;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this._applyOffset();
+    if (this.loaded) this.renderer.render(this.scene, this.camera);   // 크기 바꾼 캔버스는 비워지므로 같은 프레임에 바로 다시 그린다
   }
   _applyOffset() {
     const w = this.el.clientWidth, h = this.el.clientHeight;
