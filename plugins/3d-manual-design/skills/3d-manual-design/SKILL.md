@@ -38,7 +38,7 @@ description: 어떤 제품·설명서든 3D 인터랙티브 웹 매뉴얼(three.
    | 안내형 | 안전, 사양, 보증 | 읽기 전용 시트 |
 3. **기능 맵:** 장을 기능(3~6단계)으로 나누고 카테고리 탭을 정한다. 각 단계는 대상(target), 동작(action), 카메라, 문구(instruction/hint), 상태 변화를 가진다.
    → `references/content-and-data.md`
-4. **테마 도출:** 제품 색과 쓰임새에서 토큰을 뽑는다. 밝은 제품은 어두운 무대, 어두운 제품은 밝은 무대.
+4. **테마 도출:** 제품 색과 쓰임새에서 토큰을 뽑는다. 밝은 제품은 어두운 무대, 어두운 제품은 밝은 무대. 바닥은 그림자만 / 경계 없는 바닥 중 제품에 맞게(rendering L8).
    → `references/theming.md`
 5. **3D 준비:** STEP → 웹 모델 변환, 움직이는 부품 분리, 피벗, 재질 다시 입히기, CAD에 새겨진 글자·눈금 살리기.
    → `references/3d-staging.md`, `references/rendering.md` (공용 코드 `assets/reference-impl/render-setup.js`, `stp2glb.py`, `simplify-by-part.mjs`)
