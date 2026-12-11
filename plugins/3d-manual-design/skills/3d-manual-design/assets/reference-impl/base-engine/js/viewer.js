@@ -243,6 +243,15 @@ export class Viewer {
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     });
     this.glowMatRed = this.glowMat.clone(); this.glowMatRed.uniforms.uColor.value = new THREE.Color(0xff5470);
+    // 'fill': 크고 흰 부품(본체 전체 등)은 가산 발광이 흰 면에 묻혀 테두리만 빛난다 → 강조색을 반투명하게 덮어 칠한다 (단계에 glow: 'fill')
+    this.glowMatFill = new THREE.ShaderMaterial({
+      uniforms: this.glowMat.uniforms, vertexShader: this.glowMat.vertexShader,
+      fragmentShader: `uniform vec3 uColor; uniform float uTime; uniform float uAlpha; varying vec3 vN; varying vec3 vV;
+        void main(){ float f = pow(clamp(1.0 - abs(dot(vN, vV)), 0.0, 1.0), 1.6); float p = 0.75 + 0.25*sin(uTime*4.0);
+          gl_FragColor = vec4(uColor, clamp((0.14 + f*0.85)*p, 0.0, 0.9)*uAlpha); }`,
+      transparent: true, depthWrite: false, depthTest: true,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    });
   }
 
   setGlow(keys, color = 'cyan') {
@@ -253,7 +262,7 @@ export class Viewer {
     if (typeof keys === 'string') { this.panel.highlight = keys.slice(4); return; }
     for (const k of keys) {
       const m = this.parts[k]; if (!m) continue;
-      const gm = new THREE.Mesh(m.geometry, color === 'red' ? this.glowMatRed : this.glowMat);
+      const gm = new THREE.Mesh(m.geometry, color === 'red' ? this.glowMatRed : color === 'fill' ? this.glowMatFill : this.glowMat);
       gm.position.copy(m.position); gm.rotation.copy(m.rotation); gm.scale.copy(m.scale); gm.renderOrder = 20;
       m.parent.add(gm); this.glowMeshes.push(gm);
     }
