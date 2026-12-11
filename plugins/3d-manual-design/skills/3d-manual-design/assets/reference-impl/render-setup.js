@@ -40,7 +40,7 @@ export async function loadHDR(url) {
 }
 
 // 3) 스튜디오 조명 (L3, L7): 스포트 키 1 + 차가운 림 1 + 낮은 반사광 1. 모두 제품 경계 상자에서 계산한다.
-//    bbox: 제품 전체 THREE.Box3 (받침대 위에 놓인 상태). 제품마다 숫자를 고치지 말고 opts만 고른다.
+//    bbox: 제품 전체 THREE.Box3 (바닥 위에 놓인 상태). 제품마다 숫자를 고치지 말고 opts만 고른다.
 //    opts.tone: 'light' | 'mid' | 'dark' — 외장 주색 명도. 모르면 toneOf(외장 색)으로.
 //    opts.finish: 'satin'(보통 사출 플라스틱, 기본) | 'gloss'(피아노 유광) | 'matte'(무광·실리콘·패브릭) | 'metal'
 export function toneOf(color) {
@@ -80,17 +80,43 @@ export function setupStudioLights(scene, bbox, opts = {}) {
   return { key, rim, back, fill, preset: P };
 }
 
-// 받침대 + 그림자 받이 + 접촉 그림자 (L3). radius = 받침대 반지름, accent = 강조색(얇은 테두리에만)
-export function makeStudioStage(scene, radius, { tone = 'light', accent = 0xffffff, shadowOpacity = 0.6 } = {}) {
-  const P = studioPreset({ tone });
-  const desk = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 1.03, radius * 0.05, 128),
-    new THREE.MeshStandardMaterial({ color: P.pedestal, roughness: 0.8, metalness: 0, envMapIntensity: 0.25 }));   // 무광: 반사는 거의 안 받고 키 라이트 웅덩이는 받는다
-  desk.position.y = -radius * 0.025; desk.receiveShadow = true; scene.add(desk);
-  const catcher = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.995, 96), new THREE.ShadowMaterial({ color: 0x03040c, opacity: shadowOpacity, depthWrite: false }));
+// 바닥 (L3, L8): 경계 없이 배경으로 녹아드는 무광 스튜디오 바닥 + 은은한 빛 웅덩이 + 가는 원 1개 + 바깥으로 사라지는 그림자.
+// radius = 제품·소품이 놓이는 영역 반지름(예전 받침대 반지름). 받침대(원통)·강조색 테두리는 쓰지 않는다.
+export function makeStudioStage(scene, radius, { tone = 'light', shadowOpacity = 0.56 } = {}) {
+  const darkStage = tone !== 'dark';   // 밝은·중간 외장 → 어두운 무대, 어두운 외장 → 밝은 무대
+  const fade = (stops, n = 512) => {
+    const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d');
+    const grd = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+    stops.forEach(([o, col]) => grd.addColorStop(o, col)); g.fillStyle = grd; g.fillRect(0, 0, n, n);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  };
+  // 1) 바닥: 가운데는 보이고 바깥으로 갈수록 투명 → 화면 끝에서 잘리는 가장자리가 없다
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(radius * 3, 128), new THREE.MeshStandardMaterial({
+    color: darkStage ? 0x241b20 : 0xb9b6b3,   // 배경보다 한 단계 밝은 저채도 (배경 색조에 맞춰 조정)
+    roughness: 0.66, metalness: 0, envMapIntensity: 0.25, transparent: true, depthWrite: false,
+    alphaMap: fade([[0, '#fff'], [0.22, '#f2f2f2'], [0.5, '#7a7a7a'], [0.78, '#1c1c1c'], [1, '#000']]),
+  }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.renderOrder = -2; scene.add(floor);
+  // 2) 빛 웅덩이: 제품 아래만 살짝 밝게 (가산, 강조색을 아주 옅게 섞은 흰색)
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(radius * 1.1, 96), new THREE.MeshBasicMaterial({
+    map: fade([[0, 'rgba(255,236,236,0.11)'], [0.45, 'rgba(255,230,230,0.05)'], [1, 'rgba(255,230,230,0)']]),
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+  }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.001; pool.renderOrder = -1; scene.add(pool);
+  // 3) 아주 가는 원 하나 (중심만 알려 주는 정도, 흰색 opacity 0.04~0.06)
+  const line = new THREE.Mesh(new THREE.RingGeometry(radius * 0.66, radius * 0.662, 192), new THREE.MeshBasicMaterial({
+    color: darkStage ? 0xffffff : 0x000000, transparent: true, opacity: 0.045, depthWrite: false, side: THREE.DoubleSide }));
+  line.rotation.x = -Math.PI / 2; line.position.y = 0.0012; scene.add(line);
+  // 4) 그림자 받이: 반지름 바깥으로 부드럽게 사라짐 (소품 그림자가 직선으로 끊기지 않게)
+  const catcher = new THREE.Mesh(new THREE.CircleGeometry(radius * 1.5, 96), new THREE.ShadowMaterial({ color: 0x050103, opacity: shadowOpacity, depthWrite: false }));
+  const r0 = (radius * 0.72).toFixed(3), r1 = (radius * 1.45).toFixed(3);
+  catcher.material.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying vec2 vR;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vR = position.xy;');
+    sh.fragmentShader = 'varying vec2 vR;\n' + sh.fragmentShader.replace('opacity * ( 1.0 - getShadowMask() )',
+      `opacity * ( 1.0 - getShadowMask() ) * (1.0 - smoothstep(${r0}, ${r1}, length(vR)))`);
+  };
   catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.0015; catcher.receiveShadow = true; catcher.renderOrder = 1; scene.add(catcher);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.005, radius * 0.0033, 8, 160), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.14 }));
-  ring.rotation.x = Math.PI / 2; ring.position.y = 0.001; scene.add(ring);
-  return { desk, catcher, ring };
+  return { floor, pool, line, catcher };
 }
 
 // (이전 방식) 방향광 키 + 흰 보조광. 새 제품은 setupStudioLights를 쓴다.
