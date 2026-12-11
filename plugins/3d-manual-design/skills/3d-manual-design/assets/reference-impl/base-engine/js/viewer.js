@@ -329,7 +329,13 @@ export class Viewer {
     const t1 = new THREE.Vector3(...c.t);
     const p1 = new THREE.Vector3(...c.p).sub(t1).multiplyScalar(c.k || 1).add(t1);
     if (this._spCache) this._spCache.dirty = true;
-    this.camTween = { p0: this.camera.position.clone(), t0: this.controls.target.clone(), p1, t1, k: 0, dur: Math.max(0.01, dur) };
+    // 카메라는 직선이 아니라 제품 둘레를 도는 궤도로 옮긴다 (반대편 시점으로 갈 때 제품을 뚫고 지나가며 뒤집히지 않게)
+    const t0 = this.controls.target.clone();
+    const s0 = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(t0));
+    const s1 = new THREE.Spherical().setFromVector3(p1.clone().sub(t1));
+    let dth = s1.theta - s0.theta; dth = Math.atan2(Math.sin(dth), Math.cos(dth));   // 짧은 쪽으로 돈다
+    const turn = Math.abs(dth) / Math.PI;                                           // 0 ~ 1 (반 바퀴)
+    this.camTween = { t0, t1, s0, s1, dth, turn, k: 0, dur: Math.max(0.01, dur * (1 + 0.7 * turn)) };
   }
 
   // ---------- 피킹 ----------
@@ -427,8 +433,10 @@ export class Viewer {
       if (this.camTween) {
         const c = this.camTween; c.k = Math.min(1, c.k + dt / c.dur);
         const e = c.k < 0.5 ? 4 * c.k ** 3 : 1 - (-2 * c.k + 2) ** 3 / 2;
-        this.camera.position.lerpVectors(c.p0, c.p1, e);
         this.controls.target.lerpVectors(c.t0, c.t1, e);
+        const r = (c.s0.radius + (c.s1.radius - c.s0.radius) * e) * (1 + 0.18 * c.turn * Math.sin(Math.PI * e));   // 크게 돌 땐 살짝 물러났다 다가온다
+        const phi = Math.min(Math.PI - 0.05, Math.max(0.05, c.s0.phi + (c.s1.phi - c.s0.phi) * e));
+        this.camera.position.setFromSpherical(new THREE.Spherical(r, phi, c.s0.theta + c.dth * e)).add(this.controls.target);
         if (c.k >= 1) this.camTween = null;
       }
       const ox = this.offTarget.x - this.off.x, oy = this.offTarget.y - this.off.y;
