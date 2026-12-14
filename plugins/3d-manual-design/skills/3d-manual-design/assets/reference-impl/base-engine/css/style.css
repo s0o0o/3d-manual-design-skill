@@ -183,6 +183,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   background: linear-gradient(90deg, rgba(22, 36, 54, .8), rgba(44, 64, 88, .88), rgba(22, 36, 54, .8)); border: 1px solid rgba(255, 255, 255, .26);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 8px 24px rgba(0, 0, 0, .22); }
 .caption.swap span { animation: rise .45s var(--ease); }
+/* 자막: 낱말 중간에서 끊지 않고, 줄 수가 바뀌면 상자 높이가 부드럽게 바뀐다 (JS setCaption이 height를 옮김) */
+.caption { padding: 6px 40px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; overflow: hidden; transition: height .38s var(--ease), border-color .3s, box-shadow .3s; }
+.caption span { display: block; }
 .caption { position: relative; }
 .caption::before { content: ''; position: absolute; left: 14px; top: 50%; width: 16px; height: 12px; margin-top: -6px; opacity: 0; transition: opacity .3s;
   background: linear-gradient(var(--accent), var(--accent)) 0 100% / 3px 40% no-repeat, linear-gradient(var(--accent), var(--accent)) 6px 100% / 3px 90% no-repeat, linear-gradient(var(--accent), var(--accent)) 12px 100% / 3px 60% no-repeat; }

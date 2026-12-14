@@ -148,7 +148,7 @@ function adviceHTML(fn) {
 
 function enterStep(i, fromIntro = false) {
   const step = run.fn.steps[i];
-  run.idx = i; run.el = 0; run.t = 0; run.hold = 0; run.drag = null; run.pressed = false;
+  run.idx = i; run.el = 0; run.t = 0; run.hold = 0; run.drag = null; run.pressed = false; run.pressAt = undefined; run.handSince = null;
   run.phase = fromIntro ? 'intro' : (run.mode === 'watch' ? 'lead' : 'await');
   viewer.apply(stateAt(i, 0));
   viewer.goto(step.camera, fromIntro ? 1.6 : 1.1);
@@ -246,11 +246,15 @@ function tick(dt) {
       // 녹음 음성을 읽는 중이면 그 재생 위치를 시계로 쓴다 (불러오는 동안 바도 기다린다)
       const ct = TTS.clipTime(step.instruction);
       run.el = ct != null ? ct : run.el + dt;
-      if (run.el >= LEAD && !run.pressed) { run.pressed = true; actionFx(step); run.phase = 'anim'; }
-      const t = Math.max(0, Math.min(1, (run.el - LEAD) / step.dur));
+      // 카메라가 멈추고 손이 0.8초 이상 보인 뒤에 누른다 (손이 안 보이면 카메라가 멈춘 뒤 2.5초, 늦어도 6초 뒤 진행)
+      const handReady = !viewer.camTween && run.handSince != null && performance.now() - run.handSince >= 800;
+      if (run.el >= LEAD && !run.pressed && (handReady || (!viewer.camTween && run.el >= LEAD + 2.5) || run.el >= LEAD + 6 || run.fn.kind)) { run.pressed = true; run.pressAt = run.el; actionFx(step); run.phase = 'anim'; }
+      // 손이 실제로 누르기 전에는 동작을 시작하지 않는다. LEAD부터 먼저 움직이면 누르는 순간 처음으로 되돌아가
+      // 케이블이 빠졌다 다시 꽂히거나 투시가 풀렸다 다시 되는 것처럼 '한 번 더' 재생돼 보인다 (interaction.md 손 누름 규칙)
+      const t = run.pressed ? Math.max(0, Math.min(1, (run.el - (run.pressAt ?? LEAD)) / step.dur)) : 0;
       viewer.apply(stateAt(run.idx, t));
       setTrack(Math.min(1, run.el / total));
-      if (run.el >= total) finishStep();
+      if (run.el >= Math.max(total, (run.pressed ? (run.pressAt ?? LEAD) : run.el + 1) + step.dur)) finishStep();
     } else if (run.phase === 'wait') {
       run.el += dt; setTrack(1);
       if (run.el >= (TTS.enabled ? 1.0 : AUTO_NEXT) && TTS.idleFor() > 0.6) nextStep();
@@ -373,9 +377,10 @@ function updateHand() {
   const step = run.fn.steps[run.idx];
   if (run.fn.kind) return hideHand();
   const showIt = (run.mode === 'watch' && run.phase === 'lead' && run.playing) || (run.mode === 'try' && run.phase === 'await' && !run.drag);
-  if (!showIt) return hideHand();
+  if (!showIt) { run.handSince = null; return hideHand(); }
   const p = viewer.screenPos(step.target);
-  if (!p || p.behind) return hideHand();
+  if (!p || p.behind) { run.handSince = null; return hideHand(); }
+  if (viewer.camTween) run.handSince = null; else if (run.handSince == null) run.handSince = performance.now();
   handEl.classList.remove('hidden');
   const vertical = Array.isArray(step.target) && step.target.includes('handle');
   handEl.classList.toggle('drag-down', step.action === 'drag' && vertical);
@@ -413,8 +418,20 @@ function updateLabels() {
 }
 
 // ------------------------------------------------------------------ 하단 UI
+// 자막: 문장이 둘 이상이면 '~다.' '~요.' 뒤에서 줄을 바꿔 문장 단위로 보이게 한다 (애매한 곳에서 끊기지 않게, interaction.md 자막 규칙)
+const escHTML = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const captionHTML = text => escHTML(text).replace(/([다요]\.|[!?])\s+(?=\S)/g, '$1<br>');
 function setCaption(text) {
-  const c = $('#caption'); $('#captionText').textContent = text;
+  const c = $('#caption'), span = $('#captionText');
+  const h0 = c.getBoundingClientRect().height;
+  span.innerHTML = captionHTML(text);
+  // 자막 상자 높이가 바뀌면 늘 부드럽게 늘어나고 줄어든다
+  c.style.height = '';
+  const h1 = c.getBoundingClientRect().height;
+  if (h0 > 0 && Math.abs(h1 - h0) > 1) {
+    c.style.height = h0 + 'px'; void c.offsetHeight; c.style.height = h1 + 'px';
+    clearTimeout(c._ht); c._ht = setTimeout(() => { c.style.height = ''; }, 420);
+  }
   c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
 }
 function flashCaption(cls) {
@@ -466,7 +483,7 @@ function scrubTo(e) {
   const step = run.fn.steps[run.idx];
   const total = stepTotal(step);
   if (run.phase === 'intro') hidePopup();
-  run.el = f * total; run.phase = 'anim'; run.pressed = run.el >= LEAD;
+  run.el = f * total; run.phase = 'anim'; run.pressed = run.el >= LEAD; run.pressAt = undefined;
   if (run.el < LEAD) run.phase = 'lead';
   $('#nextBtn').classList.remove('show');
   TTS.seekTo(step.instruction, run.el, run.playing);   // 음성도 누른 위치부터
