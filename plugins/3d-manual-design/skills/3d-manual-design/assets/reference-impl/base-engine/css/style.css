@@ -325,12 +325,14 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .steps .pg-label { display: flex; align-items: baseline; gap: 10px; min-width: 0; margin: 0 18px; }
 .steps .pg-label em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .steps .pg-label b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.steps .chap { border: 0; background: none; color: rgba(255, 255, 255, .5); font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 14px; cursor: pointer; transition: color .2s, background .2s; }
+.steps .chap { flex: none; white-space: nowrap; border: 0; background: none; color: rgba(255, 255, 255, .5); font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 14px; cursor: pointer; transition: color .2s, background .2s; }
 .steps .chap.passed { color: rgba(255, 255, 255, .78); }
 .steps .chap.on { color: var(--bg0); background: var(--accent); }
-.steps .chap-sep { font-style: normal; color: rgba(255, 255, 255, .3); font-size: 13px; }
+/* 현재 단계 알약과 양옆 › 사이는 10px 이상 띄운다. 좁은 화면에서는 간격을 줄이지 않고 ›를 숨긴다 (U25) */
+.steps .chap-sep { flex: none; margin: 0 10px; font-style: normal; color: rgba(255, 255, 255, .3); font-size: 13px; }
 .plabel.solo i { width: 12px; height: 12px; box-shadow: 0 0 0 4px rgba(110, 231, 255, .35), 0 0 14px rgba(110, 231, 255, .6); }
 @media (max-width: 760px) { .docs { margin-top: 10px; } .steps .chap { padding: 6px 7px; font-size: 12px; } .steps .pg-label { margin: 0 10px; } }
+@media (max-width: 760px), (max-height: 520px) and (orientation: landscape) { .steps .chap-sep { display: none; } }
 
 /* header-safe (U22): 상단 홈·경로·메뉴 버튼은 늘 어두운 유리 받침 위에 둔다.
    흰색·밝은 제품이 버튼 뒤로 지나가도 아이콘과 글자가 묻히지 않게. rgba 값은 .icon-btn.ring 배경색과 같은 무대색 */

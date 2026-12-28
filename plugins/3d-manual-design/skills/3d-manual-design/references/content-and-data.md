@@ -35,6 +35,7 @@ export const CATEGORIES = [ { id: 'all', label: 'ALL', icon: 'all' }, … ];  //
       action: 'click',            // click | hold | drag
       camera: 'top',              // 카메라 프리셋 이름
       dur: 3.4,                   // 애니메이션 초
+      // look: true,              // 누를 곳 없는 확인 단계: 손 가이드 없음, 음성 끝나면 자동 진행 (U23)
       set: { liquidKind: 'slush' }, to: { lid: 1, pour: 1, liquid: 0.72 }, after: { lid: 0, pour: 0 } },
   ],
 }
