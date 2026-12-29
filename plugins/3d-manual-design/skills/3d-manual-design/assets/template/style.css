@@ -321,10 +321,10 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .steps .pg { border-radius: 50%; border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .06); color: #fff; cursor: pointer; transition: background .2s, opacity .2s; }
 .steps .pg:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--bg0); }
 .steps .pg:disabled { opacity: .3; cursor: default; }
-/* '‹ 2 / 4 이름 ›' 이전·다음 버튼 (U26): 원은 28px, 화살표는 글자 대신 선으로 그려 원 한가운데에. 누르는 범위(::after)는 보이는 원보다 넓다 */
-.steps .pg, .steps.count .step-nav { position: relative; width: 28px; height: 28px; flex: none; font-size: 0; }
-.steps .pg::before, .steps.count .step-nav::before { content: ''; position: absolute; inset: 0; margin: auto; box-sizing: border-box; width: 11px; height: 11px; border: solid currentColor; border-width: 2.4px 2.4px 0 0; border-radius: 1px; transform: translateX(-2.5px) rotate(45deg); }
-.steps .pg[data-d="-1"]::before, .steps.count .step-nav[data-d="-1"]::before { transform: translateX(2.5px) rotate(-135deg); }
+/* '‹ 2 / 4 이름 ›' 이전·다음 버튼 (U26): 원은 28px, 화살표는 글자 대신 도형(clip-path)으로. 크기는 짝수 px, will-change로 원과 한 층에 그려야 화면 배율 125·150%에서도 위아래 가운데가 맞는다. 누르는 범위(::after)는 보이는 원보다 넓다 */
+.steps .pg, .steps.count .step-nav { position: relative; width: 28px; height: 28px; flex: none; font-size: 0; will-change: transform; }
+.steps .pg::before, .steps.count .step-nav::before { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 14px; margin: -7px 0 0 -5px; background: currentColor; clip-path: polygon(2.2px 0, 9.2px 7px, 2.2px 14px, .8px 12.6px, 6.4px 7px, .8px 1.4px); }
+.steps .pg[data-d="-1"]::before, .steps.count .step-nav[data-d="-1"]::before { transform: scaleX(-1); }
 .steps .pg::after, .steps.count .step-nav::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
 .steps .pg-label { display: flex; align-items: baseline; gap: 10px; min-width: 0; margin: 0 18px; }
 .steps .pg-label em { font-style: normal; font-size: 16px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
