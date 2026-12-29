@@ -298,11 +298,11 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 
 /* 단계가 6개를 넘을 때: 현재 / 전체 + 진행 막대 (U17) */
 .steps.count { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
-.steps.count .step-nav { pointer-events: auto; width: 30px; height: 30px; border-radius: 50%; font-size: 20px; line-height: 1; color: var(--ink); background: rgba(255, 255, 255, .08); flex: none; }
+.steps.count .step-nav { pointer-events: auto; border-radius: 50%; color: var(--ink); background: rgba(255, 255, 255, .08); flex: none; }
 .steps.count .step-nav:hover { background: rgba(var(--accent-rgb), .18); }
-.steps.count .step-count { font-size: 13px; color: var(--muted); white-space: nowrap; display: flex; align-items: baseline; gap: 4px; }
-.steps.count .step-count b { color: var(--ink); font-size: 15px; }
-.steps.count .step-count em { font-style: normal; color: var(--ink); margin-left: 8px; font-weight: 700; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+.steps.count .step-count { font-size: 16px; color: var(--muted); white-space: nowrap; display: flex; align-items: baseline; gap: 4px; }
+.steps.count .step-count b { color: var(--ink); }
+.steps.count .step-count em { font-style: normal; font-size: 14px; color: var(--ink); margin-left: 8px; font-weight: 700; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
 .steps.count .step-bar { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .14); overflow: hidden; min-width: 40px; }
 .steps.count .step-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width .4s var(--ease); }
 /* ---- 안내 문서: 기능 목록과 분리된 읽기 자료 ---- */
@@ -318,11 +318,16 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 /* ---- 보기 전용 기능 (둘러보기 tour · 동작 보기 flow): 모드 전환 숨김 ---- */
 #fn.guided .mode-row { visibility: hidden; }
 #fn.guided .steps::before { display: none; }
-.steps .pg { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .06); color: #fff; font-size: 20px; line-height: 1; display: grid; place-items: center; cursor: pointer; transition: background .2s, opacity .2s; }
+.steps .pg { border-radius: 50%; border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .06); color: #fff; cursor: pointer; transition: background .2s, opacity .2s; }
 .steps .pg:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--bg0); }
 .steps .pg:disabled { opacity: .3; cursor: default; }
+/* '‹ 2 / 4 이름 ›' 이전·다음 버튼 (U26): 원은 28px, 화살표는 글자 대신 선으로 그려 원 한가운데에. 누르는 범위(::after)는 보이는 원보다 넓다 */
+.steps .pg, .steps.count .step-nav { position: relative; width: 28px; height: 28px; flex: none; font-size: 0; }
+.steps .pg::before, .steps.count .step-nav::before { content: ''; position: absolute; inset: 0; margin: auto; box-sizing: border-box; width: 11px; height: 11px; border: solid currentColor; border-width: 2.4px 2.4px 0 0; border-radius: 1px; transform: translateX(-2.5px) rotate(45deg); }
+.steps .pg[data-d="-1"]::before, .steps.count .step-nav[data-d="-1"]::before { transform: translateX(2.5px) rotate(-135deg); }
+.steps .pg::after, .steps.count .step-nav::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
 .steps .pg-label { display: flex; align-items: baseline; gap: 10px; min-width: 0; margin: 0 18px; }
-.steps .pg-label em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.steps .pg-label em { font-style: normal; font-size: 16px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .steps .pg-label b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .steps .chap { flex: none; white-space: nowrap; border: 0; background: none; color: rgba(255, 255, 255, .5); font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 14px; cursor: pointer; transition: color .2s, background .2s; }
 .steps .chap.passed { color: rgba(255, 255, 255, .78); }
